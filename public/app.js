@@ -1,32 +1,60 @@
 const REFRESH_MS = 60_000;
 let lastFaviconState = "pending";
 let isRefreshing = false;
-const LAST_QUIP_INDEX = {
-  no: -1,
-  yesActive: -1,
-  yesResolved: -1,
-};
+const QUIP_POOLS = {};
+let currentQuipKey = null;
+let currentQuip = "";
 const QUIPS = {
   no: [
-    "You can go back to pretending you wrote that code yourself.",
-    "Your job is safe... for now.",
-    "All clear. Continue taking credit for Claude's work.",
-    "Still up. Nobody has to discover your fallback plan was guessing.",
-    "Crisis averted. You may resume outsourcing your thoughts.",
+    "You can go back to describing bugs as ‘doing something weird’.",
+    "Go ahead, paste the entire stack trace without reading it.",
+    "Your next regex can be someone else's problem.",
+    "You can turn ‘make it pop’ into an actual pull request.",
+    "Feel free to request a full rewrite instead of naming that variable.",
+    "Your vague idea can become a very specific dependency problem.",
+    "You can ask for five bullet points, then ask for three.",
+    "That email can sound professional without reflecting your current mood.",
+    "You can have the docs explained without making eye contact with them.",
+    "Go build the app you opened this tab to avoid building.",
+    "The blank page is ready for your three-word creative brief.",
+    "You can ask why it works before deciding to change it anyway.",
+    "Your next commit message can be more descriptive than ‘finally’.",
+    "You can spend longer refining the prompt than doing the task.",
+    "That screenshot can become CSS without a lengthy negotiation with flexbox.",
   ],
   yesActive: [
-    "Time to find out if you actually know how to code.",
-    "Guess you'll have to read the docs yourself today.",
-    "Hope you remember how Stack Overflow works.",
-    "You're on your own for a bit. Terrifying, I know.",
-    "Time to interact directly with the codebase. Condolences.",
+    "You'll have to convert ‘something's broken’ into an actual search query.",
+    "Time to read the stack trace from the top, apparently.",
+    "The docs are available in their original format: several thousand words.",
+    "You now have to decide whether that email sounds passive-aggressive yourself.",
+    "Your rubber duck is listening, but its code suggestions are limited.",
+    "You've been temporarily reassigned from prompt engineering to engineering.",
+    "That regex is now a closed-book exam.",
+    "You can still type ‘fix this’, but your terminal will take it personally.",
+    "Your next SQL query will require knowing what the tables are called.",
+    "Please describe the bug to a colleague, who may ask follow-up questions.",
+    "Your ‘quick prototype’ has entered its pencil-and-paper era.",
+    "The blank page would like to hear one of your own ideas.",
+    "You're one missing semicolon away from developing an interest in gardening.",
+    "Time to discover whether ‘just center it’ is a transferable skill.",
+    "Your fallback model is currently staring back at you in the monitor.",
   ],
   yesResolved: [
-    "It was down, but it got back up. Unlike your motivation.",
-    "There was a blip. Nobody saw you panic. Right?",
-    "It's back. You can close that Stack Overflow tab now.",
-    "Claude recovered. Pretend you were calm the whole time.",
-    "Resolved. Your temporary career in manual thinking is over.",
+    "You can stop reading the docs at whatever paragraph you made it to.",
+    "Go ahead and paste the error you've been developing a personal relationship with.",
+    "You can ask Claude to fix whatever you fixed while it was away.",
+    "Your rubber duck can return to its role as a bathroom accessory.",
+    "You can close those twelve search results without admitting none of them helped.",
+    "That unsent email can finally lose the phrase ‘as I already explained’.",
+    "You may resume turning one small request into an entirely new architecture.",
+    "Your half-written function is ready to become a prompt.",
+    "You can stop pretending the coffee break was scheduled.",
+    "The spreadsheet can go back to having formulas neither of you will explain to management.",
+    "You can finish that side project before thinking of a better one.",
+    "Your carefully typed question can finally leave the Notes app.",
+    "Go turn that napkin sketch into something with a package.json.",
+    "You can get a second opinion on the variable you named during the outage.",
+    "You can return to saying ‘we’ when describing how you built it.",
   ],
 };
 
@@ -96,28 +124,33 @@ function incidentStatusText(status) {
 }
 
 function pickQuip(key) {
-  const options = QUIPS[key];
-  const lastIndex = LAST_QUIP_INDEX[key];
-  let nextIndex = Math.floor(Math.random() * options.length);
-
-  if (options.length > 1 && nextIndex === lastIndex) {
-    nextIndex = (nextIndex + 1) % options.length;
+  const pool = QUIP_POOLS[key] ||= { remaining: [], last: null };
+  if (pool.remaining.length === 0) {
+    pool.remaining = [...QUIPS[key]];
+    for (let i = pool.remaining.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool.remaining[i], pool.remaining[j]] = [pool.remaining[j], pool.remaining[i]];
+    }
+    // The next draw is at the end; keep shuffle boundaries free of repeats.
+    const end = pool.remaining.length - 1;
+    if (end > 0 && pool.remaining[end] === pool.last) {
+      [pool.remaining[0], pool.remaining[end]] = [pool.remaining[end], pool.remaining[0]];
+    }
   }
-
-  LAST_QUIP_INDEX[key] = nextIndex;
-  return options[nextIndex];
+  pool.last = pool.remaining.pop();
+  return pool.last;
 }
 
-function quipForPayload(payload) {
-  if (payload.answer !== "YES") {
-    return pickQuip("no");
-  }
+function quipForPayload(payload, rotate = false) {
+  const key = payload.answer !== "YES"
+    ? "no"
+    : payload.currently_down ? "yesActive" : "yesResolved";
 
-  if (payload.currently_down) {
-    return pickQuip("yesActive");
+  if (rotate || key !== currentQuipKey) {
+    currentQuipKey = key;
+    currentQuip = pickQuip(key);
   }
-
-  return pickQuip("yesResolved");
+  return currentQuip;
 }
 
 function cssVar(name) {
@@ -195,7 +228,7 @@ function answerClassForPayload(payload) {
 function renderStatus(answerEl, payload) {
   clearChildren(answerEl);
   answerEl.appendChild(
-    el("span", `answer-word ${answerClassForPayload(payload)}`, payload.answer),
+    el("span", `answer-word ${answerClassForPayload(payload)}`, payload.answer === "YES" ? "Yes." : "No."),
   );
 }
 
@@ -214,7 +247,7 @@ function renderIncidents(incidentsEl, payload) {
     return;
   }
 
-  incidentsEl.appendChild(el("p", "incidents-heading", "Today's incidents"));
+  incidentsEl.appendChild(el("h2", "incidents-heading", "Today's incidents"));
 
   payload.incidents.forEach((incident) => {
     const isResolved =
@@ -232,15 +265,19 @@ function renderIncidents(incidentsEl, payload) {
   });
 }
 
-function render(payload) {
-  $("date").textContent = formatTimestamp(payload.checked_at, payload.timezone);
+function render(payload, { rotateQuip = false } = {}) {
+  $("date").textContent = `Last checked ${formatTimestamp(payload.checked_at, payload.timezone)}`;
   $("reason").textContent = payload.reason;
-  $("quip").textContent = quipForPayload(payload);
+  $("quip").textContent = quipForPayload(payload, rotateQuip);
   updateFavicon(payload.answer === "YES" ? "yes" : "no");
 
   renderStatus($("answer"), payload);
   renderCurrentStatus($("current-status"), payload);
   renderIncidents($("incidents"), payload);
+  const announcement = `${payload.answer === "YES" ? "Yes" : "No"}. ${payload.reason} ${payload.current_status.label}.`;
+  if ($("status-announcement").textContent !== announcement) {
+    $("status-announcement").textContent = announcement;
+  }
 }
 
 function renderError() {
@@ -250,13 +287,14 @@ function renderError() {
   const statusEl = $("current-status");
   const incidentsEl = $("incidents");
 
-  $("date").textContent = "Status check failed · Local time";
+  $("date").textContent = "Status check unsuccessful";
+  $("status-announcement").textContent = "Live status unavailable. Try Refresh or check the official status page.";
 
   clearChildren(answerEl);
   answerEl.appendChild(el("span", "answer-word answer-yes-resolved", "?"));
 
   clearChildren(reasonEl);
-  const message = el("span", "error-msg", "Could not reach the status API. ");
+  const message = el("span", "error-msg", "Live status is unavailable. ");
   const link = document.createElement("a");
   link.href = "https://status.claude.com";
   link.rel = "noopener";
@@ -274,29 +312,30 @@ function renderError() {
   updateFavicon("pending");
 }
 
-async function refresh({ spin = false } = {}) {
+async function refresh({ manual = false } = {}) {
   if (isRefreshing) {
     return;
   }
 
   isRefreshing = true;
   const button = $("refresh-btn");
-  const icon = $("refresh-icon");
 
-  if (spin && button) {
+  if (button) {
     button.disabled = true;
-    icon.classList.add("spinning");
+    button.ariaLabel = "Checking Claude status";
+    button.ariaBusy = "true";
   }
 
   try {
     const payload = await fetchStatus();
-    render(payload);
+    render(payload, { rotateQuip: manual });
   } catch {
     renderError();
   } finally {
     if (button) {
       button.disabled = false;
-      icon.classList.remove("spinning");
+      button.ariaLabel = "Refresh Claude status";
+      button.ariaBusy = "false";
     }
 
     isRefreshing = false;
@@ -308,7 +347,7 @@ function init() {
   const scheme = window.matchMedia("(prefers-color-scheme: dark)");
 
   if (button) {
-    button.addEventListener("click", () => refresh({ spin: true }));
+    button.addEventListener("click", () => refresh({ manual: true }));
   }
 
   scheme.addEventListener("change", () => updateFavicon(lastFaviconState));

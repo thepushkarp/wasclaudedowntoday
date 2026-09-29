@@ -59,7 +59,7 @@
   <link rel="apple-touch-icon" href="/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Lora:wght@400;500;600;700&family=Poppins:wght@400;500;600;800;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="page-home">
@@ -69,34 +69,35 @@
         <span class="brand-mark" aria-hidden="true"></span>
         wasclaudedown.today
       </div>
-      <p id="date" class="live-stamp">Checking live status...</p>
     </header>
 
     <section class="stage" aria-labelledby="hero-title">
       <div class="hero-question">
-        <h1 id="hero-title" class="hero-title">Was Claude Down Today?</h1>
+        <h1 id="hero-title" class="hero-title">Was Claude down today?</h1>
       </div>
 
-      <div id="answer" class="answer" aria-live="polite">
+      <div id="answer" class="answer">
         <span class="answer-loading">&hellip;</span>
       </div>
 
       <div class="supporting-copy">
         <p id="reason" class="reason">Official Anthropic status, refreshed every 60 seconds for claude.ai, API, and Claude Code.</p>
-        <p id="quip" class="quip" aria-live="polite"></p>
+        <p id="quip" class="quip"></p>
       </div>
 
       <div class="status-row">
         <p id="current-status" class="current-status">
-          <span class="status-dot status-dot-pending"></span>
+          <span class="status-dot status-dot-pending" aria-hidden="true"></span>
           Checking current status
         </p>
-
-        <button id="refresh-btn" class="refresh-btn" type="button" aria-label="Refresh Claude status">
-          <span id="refresh-icon" class="refresh-icon">↻</span>
-          Refresh
-        </button>
+        <div class="refresh-row">
+          <p id="date" class="live-stamp">Checking live status…</p>
+          <button id="refresh-btn" class="refresh-btn" type="button" aria-label="Refresh Claude status" title="Refresh Claude status">
+            <span class="refresh-icon" aria-hidden="true">↻</span>
+          </button>
+        </div>
       </div>
+      <p id="status-announcement" class="sr-only" role="status" aria-atomic="true">Checking Claude’s status.</p>
 
       <noscript>
         <div class="noscript">
@@ -109,6 +110,7 @@
 
     <footer class="footer">
       <p>Live data from <a href="https://status.claude.com" target="_blank" rel="noopener">status.claude.com</a></p>
+      <p class="credit">Made by <a href="https://www.thepushkarp.com/" target="_blank" rel="noopener">Pushkar</a></p>
       <div class="footer-links">
         <a href="/faq">FAQ</a>
       </div>
