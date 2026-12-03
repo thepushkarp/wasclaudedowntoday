@@ -108,6 +108,8 @@ select {
 
 .topbar {
   padding: 2rem 0 1rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .brand {
@@ -124,6 +126,38 @@ select {
   border-radius: 50%;
   background: var(--accent);
   flex-shrink: 0;
+}
+
+.github-star {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  margin-inline-start: auto;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+.github-star:hover {
+  background: var(--surface);
+}
+
+.github-star-icon {
+  color: var(--accent);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.github-star-count {
+  padding-inline-start: 0.375rem;
+  border-inline-start: 1px solid var(--border);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .stage {

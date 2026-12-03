@@ -342,6 +342,31 @@ async function refresh({ manual = false } = {}) {
   }
 }
 
+async function loadGitHubStarCount() {
+  const link = $("github-star");
+  const count = $("github-star-count");
+  const url = `https://api.github.com/repos${link.pathname}`;
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const { stargazers_count: stars } = await response.json();
+    if (!Number.isSafeInteger(stars) || stars < 0) {
+      throw new Error("Missing or invalid stargazers_count");
+    }
+
+    count.textContent = stars.toLocaleString();
+    link.ariaLabel = `Star on GitHub (${count.textContent} ${stars === 1 ? "star" : "stars"})`;
+    count.hidden = false;
+  } catch (error) {
+    // The repository link also works when GitHub rate-limits the count request.
+    console.warn(`Could not load the GitHub star count from ${url}`, error);
+  }
+}
+
 function init() {
   const button = $("refresh-btn");
   const scheme = window.matchMedia("(prefers-color-scheme: dark)");
@@ -354,6 +379,7 @@ function init() {
   updateFavicon(lastFaviconState);
   refresh();
   setInterval(refresh, REFRESH_MS);
+  loadGitHubStarCount();
 }
 
 init();
