@@ -215,16 +215,15 @@ select {
 }
 
 .status-row {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
+  margin-top: 2rem;
+  max-width: 100%;
 }
 
 .current-status {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.55rem;
-  color: var(--text);
   font-size: 0.875rem;
   line-height: 1.5;
 }
@@ -246,17 +245,24 @@ select {
   background: var(--accent);
 }
 
-.status-details {
+.refresh-row {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0.75rem;
   flex-wrap: wrap;
-  gap: 0 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.live-stamp {
+  color: var(--muted);
   font-size: 0.75rem;
+  line-height: 1.6;
 }
 
 .refresh-btn {
   min-height: 44px;
   width: 44px;
-  flex-shrink: 0;
   display: inline-grid;
   place-items: center;
   padding: 0;
@@ -361,17 +367,12 @@ select {
 }
 
 .home-footer {
-  display: grid;
-  grid-template-columns: minmax(0, max-content) 1fr auto;
-  align-items: start;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
 }
 
-.footer-faq {
-  justify-self: start;
-}
-
-.status-details a {
-  padding: 0;
+.home-footer .credit {
+  margin-inline-start: auto;
 }
 
 .footer-sep {
@@ -530,18 +531,26 @@ select {
     font-size: 0.875rem;
   }
 
+  .status-row {
+    margin-top: 1.5rem;
+  }
+
+  .refresh-row {
+    flex-direction: column;
+    margin-top: 0.75rem;
+  }
+
   .incident {
     flex-direction: column;
   }
 
-  .footer {
+  .page-faq .footer {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0 1rem;
   }
 
-  .footer > p:first-child,
-  .footer-status {
+  .page-faq .footer > p:first-child {
     grid-column: 1 / -1;
   }
 

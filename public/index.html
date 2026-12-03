@@ -86,6 +86,18 @@
         <p id="quip" class="quip"></p>
       </div>
 
+      <div class="status-row">
+        <p id="current-status" class="current-status">
+          <span class="status-dot status-dot-pending" aria-hidden="true"></span>
+          Checking current status
+        </p>
+        <div class="refresh-row">
+          <p id="date" class="live-stamp">Checking live status…</p>
+          <button id="refresh-btn" class="refresh-btn" type="button" aria-label="Refresh Claude status" title="Refresh Claude status">
+            <span class="refresh-icon" aria-hidden="true">↻</span>
+          </button>
+        </div>
+      </div>
       <p id="status-announcement" class="sr-only" role="status" aria-atomic="true">Checking Claude’s status.</p>
 
       <noscript>
@@ -98,22 +110,10 @@
     </section>
 
     <footer class="footer home-footer">
-      <div class="footer-status">
-        <div class="status-row">
-          <p id="current-status" class="current-status">
-            <span class="status-dot status-dot-pending" aria-hidden="true"></span>
-            Checking current status
-          </p>
-          <button id="refresh-btn" class="refresh-btn" type="button" aria-label="Refresh Claude status" title="Refresh Claude status">
-            <span class="refresh-icon" aria-hidden="true">↻</span>
-          </button>
-        </div>
-        <div class="status-details">
-          <p id="date">Checking live status…</p>
-          <p>Live data from <a href="https://status.claude.com" target="_blank" rel="noopener">status.claude.com</a></p>
-        </div>
-      </div>
-      <a class="footer-faq" href="/faq">FAQ</a>
+      <p>
+        Live data from <a href="https://status.claude.com" target="_blank" rel="noopener">status.claude.com</a>
+        <span aria-hidden="true">|</span> <a href="/faq">FAQ</a>
+      </p>
       <p class="credit">Made by <a href="https://www.thepushkarp.com/" target="_blank" rel="noopener">Pushkar</a></p>
     </footer>
   </main>
