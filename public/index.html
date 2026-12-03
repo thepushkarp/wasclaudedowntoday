@@ -65,10 +65,11 @@
 <body class="page-home">
   <main class="shell">
     <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
-        wasclaudedown.today
-      </div>
+      <a id="github-star" class="github-star" href="https://github.com/thepushkarp/wasclaudedowntoday" target="_blank" rel="noopener">
+        <span class="github-star-icon" aria-hidden="true">☆</span>
+        Star on GitHub
+        <span id="github-star-count" class="github-star-count" hidden aria-hidden="true"></span>
+      </a>
     </header>
 
     <section class="stage" aria-labelledby="hero-title">
@@ -108,12 +109,12 @@
       <div id="incidents" class="incidents"></div>
     </section>
 
-    <footer class="footer">
-      <p>Live data from <a href="https://status.claude.com" target="_blank" rel="noopener">status.claude.com</a></p>
+    <footer class="footer home-footer">
+      <p>
+        Live data from <a href="https://status.claude.com" target="_blank" rel="noopener">status.claude.com</a>
+        <span aria-hidden="true">|</span> <a href="/faq">FAQ</a>
+      </p>
       <p class="credit">Made by <a href="https://www.thepushkarp.com/" target="_blank" rel="noopener">Pushkar</a></p>
-      <div class="footer-links">
-        <a href="/faq">FAQ</a>
-      </div>
     </footer>
   </main>
   <script src="app.js"></script>

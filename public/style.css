@@ -98,7 +98,12 @@ select {
   flex-direction: column;
 }
 
-.topbar,
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 2rem 0 1rem;
+}
+
 .footer {
   display: flex;
   align-items: center;
@@ -106,24 +111,35 @@ select {
   gap: 1rem;
 }
 
-.topbar {
-  padding: 2rem 0 1rem;
-}
-
-.brand {
+.github-star {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  font-size: 0.875rem;
-  color: var(--muted);
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.8125rem;
+  text-decoration: none;
 }
 
-.brand-mark {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
+.github-star:hover {
+  background: var(--surface);
+}
+
+.github-star-icon {
+  color: var(--accent);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.github-star-count {
+  padding-inline-start: 0.375rem;
+  border-inline-start: 1px solid var(--border);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .stage {
@@ -350,6 +366,15 @@ select {
   padding: 0.75rem 0;
 }
 
+.home-footer {
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+.home-footer .credit {
+  margin-inline-start: auto;
+}
+
 .footer-sep {
   color: var(--muted);
 }
@@ -519,13 +544,13 @@ select {
     flex-direction: column;
   }
 
-  .footer {
+  .page-faq .footer {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0 1rem;
   }
 
-  .footer > p:first-child {
+  .page-faq .footer > p:first-child {
     grid-column: 1 / -1;
   }
 

@@ -38,13 +38,15 @@ class Element {
   getContext() { return null; }
 }
 
-async function load() {
+async function load({ githubStatus = 200 } = {}) {
   const nodes = new Map();
   const state = { payload: healthy, fail: false };
   const node = id => {
     if (!nodes.has(id)) nodes.set(id, new Element());
     return nodes.get(id);
   };
+  node('github-star').pathname = '/thepushkarp/wasclaudedowntoday';
+  node('github-star-count').hidden = true;
   const context = vm.createContext({
     document: {
       getElementById: node,
@@ -54,12 +56,28 @@ async function load() {
     window: { matchMedia: () => ({ addEventListener() {} }) },
     navigator: {}, URLSearchParams,
     setInterval(callback) { state.poll = callback; },
-    fetch: async () => ({ ok: !state.fail, status: state.fail ? 502 : 200, json: async () => state.payload }),
+    fetch: async url => {
+      if (url === 'https://api.github.com/repos/thepushkarp/wasclaudedowntoday') {
+        return { ok: githubStatus === 200, status: githubStatus, json: async () => ({ stargazers_count: 0 }) };
+      }
+      return { ok: !state.fail, status: state.fail ? 502 : 200, json: async () => state.payload };
+    },
   });
   vm.runInContext(source, context);
   await new Promise(setImmediate);
   return { node, state, run: code => vm.runInContext(code, context) };
 }
+
+test('the GitHub star count shows zero and stays hidden when GitHub rate-limits the request', async () => {
+  const { node } = await load();
+  assert.equal(node('github-star-count').textContent, '0');
+  assert.equal(node('github-star-count').hidden, false);
+  assert.equal(node('github-star').ariaLabel, 'Star on GitHub (0 stars)');
+
+  const { node: rateLimitedNode } = await load({ githubStatus: 429 });
+  assert.equal(rateLimitedNode('github-star-count').hidden, true);
+  assert.equal(rateLimitedNode('current-status').textContent, healthy.current_status.label);
+});
 
 test('each category exhausts all 15 jokes before repeating, including shuffle boundaries', async () => {
   const { run } = await load();
